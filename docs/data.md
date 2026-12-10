@@ -32,7 +32,7 @@ ret_ny : the return of nasdaq that day
 
 
 
-
 ## Transformations : 
 Removal of the weekends (Nasdaq is Null during weekends since it is closed)
+Use of Nasdaq Futures , to have a 24 hour estimate
 
