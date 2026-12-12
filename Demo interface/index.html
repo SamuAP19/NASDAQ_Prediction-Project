@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NASDAQ Up/Down Predictor – Demo</title>
+<meta name="claude:search" content="Interactive demo of a student machine-learning project predicting whether the Nasdaq-100 closes up or down during the New York session. Users move sliders for four overnight signals and see the logistic model’s probability and each feature’s contribution, plus the project pipeline, model comparison table and key findings. Clean dark-friendly dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body><main>
+<header><h1>📈 Will the Nasdaq close up today?</h1>
+<p>A machine-learning project predicting the direction of the Nasdaq-100 during the New York session (09:30 → 16:00), using only information known before 09:00.</p>
+<div class="tags"><span>2018 – 2025</span><span>1,975 trading days</span><span>98 → 4 features</span><span>Logistic regression</span></div></header>
+
+<div class="grid">
+<section class="card"><h2>Overnight signals</h2>
+<div id="sl"></div>
+<div class="btns"><button data-p="gold">Gold rally</button><button data-p="chips">Stocks rallied yesterday</button><button data-p="rnd">Random day</button><button data-p="reset">Reset</button></div>
+<p class="note">Sliders are in standard deviations (σ) from a typical day: 0 is normal, ±2σ is a rare, big move.</p></section>
+
+<section class="card"><h2>Model prediction</h2>
+<div class="big" id="p">–</div><p class="note">probability the Nasdaq-100 closes higher than it opened</p>
+<div class="bar"><div id="b"></div></div><div class="scale"><span>Down</span><span>50%</span><span>Up</span></div>
+<p class="verdict" id="v"></p>
+<div class="conf"><div class="conf-top"><span>Model confidence</span><b id="cf">–</b></div><div class="cbar"><div id="cfb"></div></div><p class="note" id="cfn"></p></div>
+<h2 style="font-size:.95rem;margin-top:16px">What pushed the prediction</h2><div id="ct"></div>
+<p class="note">Starting point: 53.7%, the share of up days in the training data. Each feature then nudges it up (green) or down (red).</p></section>
+</div>
+
+<section class="card"><h2>How the models compare (test set)</h2>
+<p class="note" style="margin:0 0 12px">All four models were trained on the same 4 features and scored on the 395 test days (May 2024 → Dec 2025) that none of them had seen.</p>
+<div class="tw"><table id="mt"></table></div>
+<h3>ROC AUC: how well each model separates up days from down days</h3>
+<div id="mb"></div>
+<p class="note">ROC AUC: 0.5 = coin flip, 1.0 = perfect. Precision: when it says “up”, how often it’s right. Recall: how many of the real up days it caught.</p>
+<div class="read"><b>How to read this</b>
+<p>The logistic regression says “up” on roughly 94% of days (recall 0.95), so its accuracy ends up almost the same as always predicting “up”. Its edge is in the ranking quality (AUC 0.583), not in the hit rate.</p>
+<p>The more flexible models did worse. Gradient boosting scores below a coin flip (AUC 0.481, accuracy 48.9%): it learns patterns in the training days that don’t repeat. With data this noisy, the simplest model wins.</p>
+<p class="note">PCR and PLS (<code>05_models_pcr_pls_big</code>) were scored with cross-validation only and reached CV AUC of 0.528 and 0.509, so they aren’t in this table.</p></div></section>
+
+<section class="card"><h2>What the data shows</h2>
+<p class="note" style="margin:0 0 14px">Charts from our own notebooks (training period, before the test set).</p>
+<div class="figs"><figure class="fig"><div class="img"><img src="vxn_vs_move.png" alt="Scatter of VXN against the size of the Nasdaq daily move" loading="lazy"></div><figcaption><b>Volatility predicts the size of a move</b><span>When the VXN fear index is high, daily moves get much bigger. This says nothing about the direction.</span></figcaption></figure><figure class="fig"><div class="img"><img src="auc_vs_features.png" alt="Line chart of AUC against number of features" loading="lazy"></div><figcaption><b>More features don’t help</b><span>Cross-validated AUC stays around 0.54–0.56, while test AUC peaks near 5 features and then falls.</span></figcaption></figure><figure class="fig"><div class="img"><img src="l1_weights.png" alt="Bar chart of L1 feature weights" loading="lazy"></div><figcaption><b>Where the slider weights come from</b><span>L1 regression weights: positive pushes toward an up day, negative toward a down day. (12-feature model; the demo uses the final 4.)</span></figcaption></figure><figure class="fig"><div class="img"><img src="nikkei_vs_ny.png" alt="Scatter of Nikkei return against Nasdaq session return" loading="lazy"></div><figcaption><b>Asia doesn’t lead New York</b><span>Each dot is a day. The Nikkei’s overnight return shows no clear relationship with the Nasdaq’s session return.</span></figcaption></figure><figure class="fig"><div class="img"><img src="up_days.png" alt="Bar charts of the share of up days per year and weekday" loading="lazy"></div><figcaption><b>Up days: always around the average</b><span>The red line is the 53.7% training average. Yearly rates range from about 47% to 59%, so “always up” is a hard baseline.</span></figcaption></figure></div></section>
+<div class="grid">
+<section class="card"><h2>The pipeline</h2><ol class="steps">
+<li><b>Features</b>: Nasdaq-100 stocks, VIX/VXN, yields, dollar, oil, gold, plus Nikkei and Hang Seng (they close before 09:00 NY). US data shifted 1 day to avoid leakage.</li>
+<li><b>Split</b>: chronological 80/20; test set untouched until the end.</li>
+<li><b>EDA</b>: looking for patterns on train only.</li>
+<li><b>PCA</b>: compressing 82 correlated stocks into components.</li>
+<li><b>Selection</b>: L1 penalty keeps 12 of 98; a sign-stability filter keeps 4.</li>
+<li><b>Models</b>: logistic, PCR/PLS, boosting, random forest, SGD.</li></ol></section>
+<section class="card"><h2>Key findings</h2>
+<div class="f"><h3>Direction is close to unpredictable</h3><p>The best model beats “always up” by 0.3 accuracy points: about one extra correct day out of 395.</p></div><br>
+<div class="f"><h3>Simpler beat more complex</h3><p>Gradient boosting and random forest scored 48.9% and 50.9%, below the “always up” baseline of 55.9%.</p></div><br>
+<div class="f"><h3>The size of the move is predictable</h3><p>VIX and VXN correlate around 0.4 with how big the day’s move is, a promising next target.</p></div><br>
+<div class="f"><h3>Asia doesn’t lead New York</h3><p>After a Nikkei down day, NY rises 54% of the time; after an up day, 53%.</p></div></section>
+</div>
+</main>
+<script src="script.js"></script></body></html>
