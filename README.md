@@ -1,30 +1,82 @@
 # NASDAQ_Prediction-Project
 Machine learning project on NASDAQ stock data for our ML course.
 
-The Objective of our trained model : Precit wethert the NASDAQ Stock goes up or down at the end of the day 
+## Objective
 
-meaning we will be building a classification model with either UP/DOWN
+Predict whether the Nasdaq-100 (^NDX) goes up or down during the New York session of day t
+(from the open at 9:30 to the close at 16:00 ET), using only information we have before 9:00 ET.
 
-Data procuration mainly from yahoo finance & kaggle data bases,
-Data sorting , data exploration, and cleaning
-Followed by pca , and feature selection based on the influence they have on nasdaq 
+So it is a classification problem: UP (1) or DOWN (0).
+Later we also tried to predict the size of the move (how much it moves, not the direction).
 
-Then we trained models :
+## Data
 
-LogisticRegressionCV
-GradientBoostingclassifier
-RandomForestClassifier
-SGDClassifier
+Mainly from Yahoo Finance and Kaggle. We built two datasets:
 
-and got pretty mid results : our best model is the CV Logistic Regression with these scores :
+- big: 1975 days (2018-2025). Nasdaq stocks, VIX, VXN, rates, dollar, oil, gold, Nikkei and Hang Seng.
+  This is the one we use for the final models.
+- nq: 722 days (2023-2025). Same idea, plus overnight features from the NQ futures (1 minute data from Kaggle).
+  It has fewer days, so we only kept it as a reference (notebooks starting with --).
 
+Everything is lagged so the model never sees information from the future.
+Train is the first 80% of the days and test the last 20%, we never shuffle the dates.
 
-            **LogisticRegressionCV** , Gradient boosting Classifier, Random Forest Classifier , SDG Classifier
-accuracy	0.562	0.4861	0.5316	0.5646
-precision	0.5645	0.5391	0.5692	0.5793
-recall	0.9502	0.5611	0.6697	0.81
-f1_score	0.7083	0.5499	0.6154	0.6755
-roc_auc	0.5829	0.4904	0.5335	0.5989
-pr_auc	0.6461	0.5561	0.6091	0.6419
+## Notebooks (big dataset, in order)
 
+1. 01_features_big : download the data and build the features
+2. 02_eda_big : data exploration on train only
+3. 02_split_big : train / test split, saves the files used by selection and models
+4. 03_pca_big : PCA on the stock returns
+5. 04_selection : feature selection with Lasso (L1 logistic regression)
+6. 05_models_pcr_pls_big : PCR and PLS, for the direction and for the size of the move
+7. 06_models_big : final classification models
 
+The data folder is not in the repo, you have to run 01 and 02 first.
+
+## What we found in the EDA
+
+- The market goes up about 54% of the days, but it changes a lot from one year to another (47% to 59%).
+- No feature really separates up days from down days, the biggest correlation with the return is 0.12.
+- The size of the move is a different story: vix and vxn have a Spearman correlation of 0.39 and 0.40
+  with |ret_ny|. Calm days and volatile days come in groups.
+
+## Results
+
+Models trained on the features from the selection, scored on the test set:
+
+| | LogisticRegressionCV | Gradient Boosting | Random Forest | SGD |
+|---|---|---|---|---|
+| accuracy | 0.562 | 0.486 | 0.532 | 0.565 |
+| precision | 0.565 | 0.539 | 0.569 | 0.579 |
+| recall | 0.950 | 0.561 | 0.670 | 0.810 |
+| f1_score | 0.708 | 0.550 | 0.615 | 0.676 |
+| roc_auc | 0.583 | 0.490 | 0.534 | 0.599 |
+| pr_auc | 0.646 | 0.556 | 0.609 | 0.642 |
+
+Pretty mid results. Always saying "up" already gets 0.56 accuracy on test, so no model really beats it.
+The logistic regression has a recall of 0.95 because it says "up" almost every day.
+SGD with log_loss is also a logistic regression, just fitted in another way, that's why both give almost the same.
+
+PCR (PCA on the stocks + logistic regression) and PLS give the same: CV AUC between 0.49 and 0.53,
+and on test the best PCR gets an AUC of 0.53.
+
+Size of the move (log of |ret_ny|), cross validation on train:
+
+| model | CV Spearman |
+|---|---|
+| baseline: only vix, vxn, ndx_vol_20d | 0.30 |
+| PCR | 0.23 - 0.26 |
+| PLS | 0.15 - 0.28 |
+
+The R² is negative because of the Covid fold (VIX went up to 83, the model had never seen that).
+The volatility features order calm and volatile days quite well, and adding the stocks doesn't help.
+This part is not evaluated on test yet.
+
+## Conclusion
+
+The direction of the NY session can't really be predicted with this data, all the models are close to random.
+The size of the move is more predictable, mostly from the volatility indexes.
+
+## Demo interface
+
+The Demo interface folder has a small web page with some of the plots (open index.html).
