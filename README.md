@@ -46,12 +46,12 @@ Models trained on the features from the selection, scored on the test set:
 
 | | LogisticRegressionCV | Gradient Boosting | Random Forest | SGD |
 |---|---|---|---|---|
-| accuracy | 0.562 | 0.486 | 0.532 | 0.565 |
-| precision | 0.565 | 0.539 | 0.569 | 0.579 |
-| recall | 0.950 | 0.561 | 0.670 | 0.810 |
-| f1_score | 0.708 | 0.550 | 0.615 | 0.676 |
-| roc_auc | 0.583 | 0.490 | 0.534 | 0.599 |
-| pr_auc | 0.646 | 0.556 | 0.609 | 0.642 |
+| accuracy | 0.562 | 0.489 | 0.509 | 0.544 |
+| precision | 0.565 | 0.542 | 0.550 | 0.579 |
+| recall | 0.950 | 0.557 | 0.674 | 0.683 |
+| f1_score | 0.708 | 0.549 | 0.606 | 0.627 |
+| roc_auc | 0.583 | 0.481 | 0.506 | 0.533 |
+| pr_auc | 0.646 | 0.553 | 0.596 | 0.587 |
 
 Pretty mid results. Always saying "up" already gets 0.56 accuracy on test, so no model really beats it.
 The logistic regression has a recall of 0.95 because it says "up" almost every day.
