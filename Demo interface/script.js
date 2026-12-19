@@ -286,9 +286,9 @@ const BASE = 0.5595; // share of up days in the test set
 const M = [
     {n: "Always predict “up” (baseline)", a: BASE, p: BASE, r: 1, f: 2 * BASE / (1 + BASE), auc: 0.5, pr: BASE, base: true},
     {n: "Logistic regression (this demo)", a: 0.5620, p: 0.5645, r: 0.9502, f: 0.7083, auc: 0.5829, pr: 0.6461, best: true},
-    {n: "Gradient boosting", a: 0.4886, p: 0.5419, r: 0.5566, f: 0.5491, auc: 0.4814, pr: 0.5533},
-    {n: "Random forest", a: 0.5089, p: 0.5498, r: 0.6742, f: 0.6057, auc: 0.5056, pr: 0.5959},
-    {n: "SGD classifier", a: 0.5443, p: 0.5785, r: 0.6833, f: 0.6266, auc: 0.5333, pr: 0.5871}
+    {n: "Gradient boosting", a: 0.5519, p: 0.5840, r: 0.6923, f: 0.6335, auc: 0.5402, pr: 0.6065},
+    {n: "Random forest", a: 0.5595, p: 0.5617, r: 0.9683, f: 0.7110, auc: 0.5614, pr: 0.6298},
+    {n: "SGD classifier", a: 0.5646, p: 0.5778, r: 0.8235, f: 0.6791, auc: 0.5857, pr: 0.6223}
 ];
 
 $("mt").innerHTML =

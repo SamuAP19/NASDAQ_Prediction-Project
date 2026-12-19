@@ -31,7 +31,9 @@ Train is the first 80% of the days and test the last 20%, we never shuffle the d
 6. 05_models_pcr_pls_big : PCR and PLS, for the direction and for the size of the move
 7. 06_models_big : final classification models
 
-The data folder is not in the repo, you have to run 01 and 02 first.
+The data folder is not in the repo. Install with `uv sync`, create an empty `data` folder and run
+01_features_big, 02_split_big and 04_selection before 06_models_big.
+The data is downloaded again, so the numbers can change a bit.
 
 ## What we found in the EDA
 
@@ -46,16 +48,16 @@ Models trained on the features from the selection, scored on the test set:
 
 | | LogisticRegressionCV | Gradient Boosting | Random Forest | SGD |
 |---|---|---|---|---|
-| accuracy | 0.562 | 0.489 | 0.509 | 0.544 |
-| precision | 0.565 | 0.542 | 0.550 | 0.579 |
-| recall | 0.950 | 0.557 | 0.674 | 0.683 |
-| f1_score | 0.708 | 0.549 | 0.606 | 0.627 |
-| roc_auc | 0.583 | 0.481 | 0.506 | 0.533 |
-| pr_auc | 0.646 | 0.553 | 0.596 | 0.587 |
+| accuracy | 0.562 | 0.552 | 0.560 | 0.565 |
+| precision | 0.565 | 0.584 | 0.562 | 0.578 |
+| recall | 0.950 | 0.692 | 0.968 | 0.824 |
+| f1_score | 0.708 | 0.634 | 0.711 | 0.679 |
+| roc_auc | 0.583 | 0.540 | 0.561 | 0.586 |
+| pr_auc | 0.646 | 0.607 | 0.630 | 0.622 |
 
 Pretty mid results. Always saying "up" already gets 0.56 accuracy on test, so no model really beats it.
-The logistic regression has a recall of 0.95 because it says "up" almost every day.
-SGD with log_loss is also a logistic regression, just fitted in another way, that's why both give almost the same.
+The logistic regression and the random forest have a recall above 0.95 because they say "up" almost every day.
+SGD with log_loss is also a logistic regression, just fitted in another way, that's why their AUC is almost the same.
 
 PCR (PCA on the stocks + logistic regression) and PLS give the same: CV AUC between 0.49 and 0.53,
 and on test the best PCR gets an AUC of 0.53.

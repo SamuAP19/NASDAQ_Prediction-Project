@@ -31,8 +31,8 @@
 <div id="mb"></div>
 <p class="note">ROC AUC: 0.5 = coin flip, 1.0 = perfect. Precision: when it says “up”, how often it’s right. Recall: how many of the real up days it caught.</p>
 <div class="read"><b>How to read this</b>
-<p>The logistic regression says “up” on roughly 94% of days (recall 0.95), so its accuracy ends up almost the same as always predicting “up”. Its edge is in the ranking quality (AUC 0.583), not in the hit rate.</p>
-<p>The more flexible models did worse. Gradient boosting scores below a coin flip (AUC 0.481, accuracy 48.9%): it learns patterns in the training days that don’t repeat. With data this noisy, the simplest model wins.</p>
+<p>The logistic regression says “up” on roughly 94% of days (recall 0.95), so its accuracy ends up almost the same as always predicting “up”. Its ranking quality (AUC 0.583) is only slightly better than a coin flip.</p>
+<p>The tree models ranked days worse (AUC 0.540 for gradient boosting, 0.561 for random forest, against about 0.585 for the linear ones). With data this noisy, more flexibility doesn’t help.</p>
 <p class="note">PCR and PLS (<code>05_models_pcr_pls_big</code>) were scored with cross-validation only and reached CV AUC of 0.528 and 0.509, so they aren’t in this table.</p></div></section>
 
 <section class="card"><h2>What the data shows</h2>
@@ -47,8 +47,8 @@
 <li><b>Selection</b>: L1 penalty keeps 12 of 98; a sign-stability filter keeps 4.</li>
 <li><b>Models</b>: logistic, PCR/PLS, boosting, random forest, SGD.</li></ol></section>
 <section class="card"><h2>Key findings</h2>
-<div class="f"><h3>Direction is close to unpredictable</h3><p>The best model beats “always up” by 0.3 accuracy points: about one extra correct day out of 395.</p></div><br>
-<div class="f"><h3>Simpler beat more complex</h3><p>Gradient boosting and random forest scored 48.9% and 50.9%, below the “always up” baseline of 55.9%.</p></div><br>
+<div class="f"><h3>Direction is close to unpredictable</h3><p>The best model (SGD) beats “always up” by 0.5 accuracy points: about two extra correct days out of 395.</p></div><br>
+<div class="f"><h3>Simpler beat more complex</h3><p>Gradient boosting scored 55.2%, below the “always up” baseline of 55.9%, and random forest only matched it.</p></div><br>
 <div class="f"><h3>The size of the move is predictable</h3><p>VIX and VXN correlate around 0.4 with how big the day’s move is, a promising next target.</p></div><br>
 <div class="f"><h3>Asia doesn’t lead New York</h3><p>After a Nikkei down day, NY rises 54% of the time; after an up day, 53%.</p></div></section>
 </div>

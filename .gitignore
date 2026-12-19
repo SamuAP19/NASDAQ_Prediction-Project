@@ -13,3 +13,6 @@ env/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Data (rebuilt by the notebooks)
+data/
